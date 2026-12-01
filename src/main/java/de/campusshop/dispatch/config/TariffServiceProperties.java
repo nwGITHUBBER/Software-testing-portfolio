@@ -10,5 +10,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param timeoutMs connect and read timeout in milliseconds
  */
 @ConfigurationProperties(prefix = "tariff-service")
-public record TariffServiceProperties(String mode, String url, int timeoutMs)
+public record TariffServiceProperties(String mode, String url, int timeoutMs){
 }
