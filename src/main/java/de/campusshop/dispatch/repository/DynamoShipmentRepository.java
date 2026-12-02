@@ -26,8 +26,6 @@ import java.util.Optional;
  *   <li>{@code manifest-index}: partition key {@code manifestNo} (duplicate check);</li>
  *   <li>{@code carrier-dispatch-index}: partition key {@code carrierId}, sort key {@code dispatchDate}.</li>
  * </ul>
- *
- * <p>TODO (student): implement the five methods — see CW2 spec §4.2 and Appendix D.
  */
 @Repository
 @Profile("!inmemory")
