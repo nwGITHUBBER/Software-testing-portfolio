@@ -23,7 +23,7 @@ jobs:
 
       - name: Run Unit & Integration Tests (Surefire + Failsafe + JaCoCo)
         env:
-          DOCKER_API_VERSION: "1.44"
+          DOCKER_API_VERSION: "1.24"
         run: ./mvnw -B clean verify
 
       - name: Upload JaCoCo & Test Reports
