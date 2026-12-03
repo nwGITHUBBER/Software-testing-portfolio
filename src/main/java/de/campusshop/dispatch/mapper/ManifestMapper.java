@@ -14,8 +14,6 @@ import java.util.List;
 
 /**
  * Converts between the external tariff JSON, the internal model and the response DTOs.
- *
- * <p>TODO (student): implement the four methods — see CW2 spec §2.2 for the response shapes.
  */
 @Component
 public class ManifestMapper {

@@ -13,8 +13,6 @@ import java.util.Optional;
 /**
  * S3 implementation of {@link ManifestArchive}. The bucket is pre-created by the environment; never
  * create it here.
- *
- * <p>TODO (student): implement the three methods with the injected {@link S3Client} — see CW2 spec §4.1.
  */
 @Repository
 @Profile("!inmemory")

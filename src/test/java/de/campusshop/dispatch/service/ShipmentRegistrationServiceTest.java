@@ -146,11 +146,11 @@ class ShipmentRegistrationServiceTest {
     void manifestWithRatedAndUnratedParcelsAreKeptAndSumsOnlyOnRated() {
         when(shipments.manifestExists(manifestNo)).thenReturn(false);
         when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(tariff1));
-        when(tariffClient.findTariff("TRF-350")).thenReturn(Optional.empty());
+        when(tariffClient.findTariff("TRF-501")).thenReturn(Optional.empty());
 
         DispatchManifest manifest = manifest(
                 new ParcelDto("TRF-1", new BigDecimal("2.5")),
-                new ParcelDto("TRF-350", new BigDecimal("1.0"))
+                new ParcelDto("TRF-501", new BigDecimal("1.0"))
         );
 
         ShipmentRecord record = service.register(manifest, rawManifest);
@@ -169,12 +169,12 @@ class ShipmentRegistrationServiceTest {
     @Test
     void allParcelsUnratedManifestIsRegisteredWithZeroTotalCharge() {
         when(shipments.manifestExists(manifestNo)).thenReturn(false);
-        when(tariffClient.findTariff("TRF-350")).thenReturn(Optional.empty());
-        when(tariffClient.findTariff("TRF-351")).thenReturn(Optional.empty());
+        when(tariffClient.findTariff("TRF-501")).thenReturn(Optional.empty());
+        when(tariffClient.findTariff("TRF-502")).thenReturn(Optional.empty());
 
         DispatchManifest manifest = manifest(
-                new ParcelDto("TRF-350", new BigDecimal("2.5")),
-                new ParcelDto("TRF-351", new BigDecimal("1.0"))
+                new ParcelDto("TRF-501", new BigDecimal("2.5")),
+                new ParcelDto("TRF-502", new BigDecimal("1.0"))
         );
 
         ShipmentRecord record = service.register(manifest, rawManifest);
