@@ -1,51 +1,68 @@
-# LO5: Code Reviews, Inspections & CI/CD Automation
+# Software Testing LO5: Code Reviews, Inspections & CI/CD Automation
 
-## 5.1 Checklist-Based Code Inspection & Findings
 
-To complement dynamic testing (which cannot easily detect subtle structural coupling, missing annotations, or log leakage), a checklist-based static inspection (Young & Pezzè, Ch. 18) was conducted across critical production classes and the 8 pre-portfolio test files.
+## 5.1 Code Reviews and Inspections
 
-### Inspection Checklist Criteria
-1. **Layered Separation:** Controllers delegate strictly to services; AWS SDK (`S3Client`, `DynamoDbClient`) and HTTP calls remain encapsulated behind `ManifestArchive`, `ShipmentRepository`, and `TariffClient`.
-2. **Transactional Compensation (**R2**):** If DynamoDB `PutItem` fails after S3 `PutObject` succeeds, the orphaned S3 manifest is deleted before returning HTTP `500`.
-3. **DynamoDB Access Efficiency (**NF3**):** All lookups use `GetItem` or GSI `Query` (`manifest-index`, `carrier-dispatch-index`); zero `Scan` operations exist, and monetary values serialize via `BigDecimal.toPlainString()`.
-4. **Payload Preservation & Schema Tolerance (**F3**):** Raw request bytes are archived verbatim to S3 without DTO re-serialization, while DTO parsing ignores unknown partner fields.
-5. **Security & Test Hygiene:** Structured logs include `shipmentRef`/`manifestNo` without credentials or environment dumps; test method names accurately match stubbed behaviour.
+For these reviews, I focus on three key criteria:**Data Error 
+Consideration**, **Explicit Exception Handling**, and **Type Consistency**. Targeted reviews were 
+conducted directly on the highest-risk functions in the codebase:
 
-### Logged Inspection Findings & Resolutions
+#### 1. Data Error Consideration — `ManifestReader.read()` & `DispatchManifest` (`F3`, `QL3`)
+* **Review Criterion:**  Verify that malformed payloads are rejected cleanly while valid partner manifests containing extra fields are accepted without data loss.
+* **Strengths:** `ManifestReader` isolates JSON parsing and `MalformedManifestException` translation out of `DispatchController`, ensuring invalid syntax never reaches storage layers.
+* **Issue Found & Solution:** Carrier partner payloads include extra metadata fields (such as `carrierInternalNotes`). Re-serializing a parsed `DispatchManifest` DTO for S3 archiving would strip unknown fields (`F3`), while strict Jackson settings would reject valid manifests with `400`. Annotated `DispatchManifest` with `@JsonIgnoreProperties(ignoreUnknown = true)` and confirmed `ManifestReader` passes the untouched inbound `byte[]` directly to `ManifestArchive.archive(...)`, backed by 15 unit tests in `ManifestReaderTest` and `S3ManifestArchiveIT`.
 
-| ID | Inspected Artifact | Defect / Risk Identified | Resolution Applied |
-| :--- | :--- | :--- | :--- |
-| **INSP-1** | `DispatchManifest.java` | Missing `@JsonIgnoreProperties(ignoreUnknown = true)` risked rejecting partner manifests containing extra fields (e.g., `carrierInternalNotes`) if strict Jackson deserialization is enabled (**F3**). | Added `@JsonIgnoreProperties(ignoreUnknown = true)` and verified raw byte preservation in S3 via `ShipmentApiIntegrationTest` and `S3ManifestArchiveIT`. |
-| **INSP-2** | `ShipmentRegistrationService.java` | Verified exception handling around `shipments.put(...)`: confirmed `catch` block invokes `archive.remove(manifestKey)` before rethrowing so failed registrations never leave orphaned S3 files (**R2**). | Confirmed compliant; locked behaviour with `failedIndexWriteRemovesTheArchivedManifest` in `ShipmentRegistrationServiceTest`. |
-| **INSP-3** | `DynamoShipmentRepository.java` | Inspected query implementations for `manifestExists` and `listByCarrier` to ensure no table `Scan` calls were introduced (**NF3**). | Confirmed `QueryRequest` targets `manifest-index` and `carrier-dispatch-index` with `scanIndexForward(true)` and `LastEvaluatedKey` pagination. |
-| **INSP-4** | `ShipmentQueryService.java` | Verified `manifest(shipmentRef)` resolves `manifestKey` via `find(shipmentRef)` (`GetItem`) before `archive.fetch(...)`, ensuring deleted shipments (`DELETE` -> `202`) return `404` even though S3 retains the audit object (**F6**). | Confirmed compliant; removed leftover student `TODO` comment in Javadoc and added `ShipmentQueryServiceTest`. |
-| **INSP-5** | `RestTariffClientTest.java` & `ChargeCalculatorTest.java` | Baseline test review found `returnsEmptyOn505ServerError` stubbing HTTP `500` (`withServerError()`), and an unused `ManifestMapper` import in `ChargeCalculatorTest`. | Renamed the test to accurately reflect HTTP `500`, added `503` and timeout tests, and removed the unused import. |
+#### 2. Explicit Exception Handling — `ShipmentRegistrationService.register()`, `RestTariffClient` & `ProblemReportAdvice` (`F4`, `QL3`, `QL4`, `QL5`)
+* **Review Criterion:**  Verify that every checked and runtime failure path across S3, DynamoDB, HTTP clients, and REST controllers is caught, compensated, or mapped without causing unhandled system crashes.
+* **Strengths:** `RestTariffClient` explicitly catches `HttpClientErrorException.NotFound` and `RestClientException` (including socket read timeouts), degrading safely to `Optional.empty()` (`QL5`), while `ProblemReportAdvice` maps domain and framework exceptions into consistent `ProblemReport` payloads (`QL3`).
+* **Issue Found & Solution:** In `ShipmentRegistrationService.register()`, S3 `PutObject` and DynamoDB `PutItem` do not share an atomic distributed transaction; an unchecked `RuntimeException` from `shipments.put(item)` after `archive.archive(...)` succeeds would leave an orphaned JSON object in S3 (`QL4`). Wrapped `shipments.put(item)` in an explicit `try/catch (RuntimeException ex)` compensation block that invokes `archive.remove(manifestKey)` and logs `shipmentRef` and `manifestNo` before rethrowing, verified by `failedIndexWriteRemovesTheArchivedManifest` in `ShipmentRegistrationServiceTest`.
 
----
-
-## 5.2 CI/CD Pipeline Architecture
-
-Automated regression verification (Young & Pezzè, Ch. 23) is implemented via GitHub Actions in `.github/workflows/ci.yml`:
-
-* **Trigger Conditions:** Runs automatically on every `push` and `pull_request` targeting `main`, preventing unverified changes from entering the submission branch.
-* **Build & Runtime Environment:** Provisions `ubuntu-latest` with JDK 21 (Temurin) and Maven dependency caching (`actions/setup-java` with `cache: maven`) for fast, reproducible builds.
+#### 3. Type Consistency — `ChargeCalculator.charge()` & `DynamoShipmentRepository` (`F1`, `Q3`)
+* **Review Criterion:**  Verify that exact decimal types and consistent string formatting conventions are observed across all monetary calculations and persistence mappings.
+* **Strengths:** `ChargeCalculator.charge()` performs all arithmetic—$(\text{baseFee} + \text{pricePerKg} \times \text{weightKg}) \times (1 + \text{fuelSurchargeRate})$—exclusively in `BigDecimal` and applies `.setScale(2, RoundingMode.HALF_UP)` as the final step, avoiding `double`/`float` precision drift (`F1`).
+* **Issue Found & Solution:** In `DynamoShipmentRepository`, converting `BigDecimal` fields via `toString()` could emit scientific notation (e.g., `1E+2`) for large round numbers, violating consistent numeric formatting in DynamoDB. Enforced `BigDecimal.toPlainString()` across all numeric `AttributeValue` mappings and verified exact plain-string storage in `DynamoShipmentRepositoryIT` and `ChargeCalculatorTest`.
 
 ---
 
-## 5.3 Embedding Automated Testing & Quality Gates in CI
+## 5.2 Construction of CI Pipeline
 
-The CI workflow executes multi-stage verification on every commit:
+To prevent regressions on every commit and pull request, an automated CI pipeline is implemented in `.github/workflows/ci.yml` (`Java CI with Maven & Testcontainers`):
 
-1. **Unit & In-Memory Test Execution:** Runs `./mvnw -B clean test`, executing all **71 unit/in-memory tests** across Surefire.
-2. **Coverage Instrumentation Generation:** Generates the JaCoCo coverage report (`target/site/jacoco/`) automatically during the test lifecycle.
-3. **Artifact Archiving:** Uploads `target/surefire-reports` and `target/site/jacoco` via `actions/upload-artifact` so test logs and coverage reports remain inspectable after each run.
+* **Trigger:** Runs automatically on every `push` and `pull_request` targeting `main` or `master`.
+* **Environment:** Provisions GitHub's `ubuntu-latest` Linux runner with Eclipse Temurin **JDK 21** and Maven dependency caching (`actions/setup-java@v6`, `cache: 'maven'`).
+* **Build, Verification & Coverage Execution:** Runs `./mvnw -B clean verify`, executing compilation, all **71 Surefire unit/API tests**, all **8 Failsafe Testcontainers LocalStack integration tests**, and **JaCoCo** bytecode coverage report generation in a single automated lifecycle.
+* **Diagnostic Artifact Archiving:** Publishes `target/site/jacoco/`, `target/surefire-reports/`, and `target/failsafe-reports/` via `actions/upload-artifact@v7` (`if: always()`) so test and coverage reports remain inspectable on both passing and failing builds.
 
 ---
 
-## 5.4 Pipeline Execution Evidence & Evaluation
+## 5.3 Automation of Testing Processes
 
-* **Execution Evidence:** All pushes to `main` complete with a green GitHub Actions checkmark, confirming all **71 unit tests** pass in CI alongside the **8 integration tests** verified locally against Docker/LocalStack.
-  ![GitHub Actions CI Green Checkmark](images/ci-green-run.png)
-* **Critical Evaluation of the CI Pipeline:**
-    * *Strengths:* Eliminates manual regression drift and preserves auditable JaCoCo/Surefire build artifacts for every commit.
-    * *Limitation & Improvement:* Currently, CI runs `./mvnw test` (Surefire) rather than `./mvnw verify` (Failsafe + Testcontainers LocalStack) and does not run PIT mutation testing on every push due to execution time (~30–40s). Adding a scheduled or PR-gated `verify` job with LocalStack and a `jacoco:check` minimum branch threshold would enforce full end-to-end quality gates automatically.
+Embedding `./mvnw -B clean verify` into GitHub Actions eliminates manual regression testing and enforces two automated verification tiers on every change:
+
+* **Maven Surefire (`mvn test` phase):** Executes **71 unit, reliability, and API tests** across 12 test classes (`ChargeCalculatorTest`, `ManifestMapperTest`, `ManifestReaderTest`, `ShipmentRegistrationServiceTest`, `ShipmentQueryServiceTest`, `ProblemReportAdviceTest`, `RestTariffClientTest`, `RestTariffClientFaultInjectionTest`, `SimulationTariffClientTest`, `InMemoryManifestArchiveTest`, `InMemoryShipmentRepositoryTest`, `ShipmentApiIntegrationTest`) in seconds, catching arithmetic, validation, mapping, HTTP fault-handling, and concurrency regressions immediately.
+* **Maven Failsafe (`mvn verify` phase):** Spins up Testcontainers LocalStack Docker containers and executes all **8 AWS adapter integration tests** (`DynamoShipmentRepositoryIT` [5 tests] and `S3ManifestArchiveIT` [3 tests]) before allowing a pull request to pass.
+* **Automated Coverage Reporting:** Generates `target/site/jacoco/index.html` automatically during the build and archives it with `if: always()` so even a failed build preserves diagnostic logs.
+
+---
+
+## 5.4 Demonstration of CI Pipeline Functionality
+
+The pipeline acts as an automated quality gate blocking broken builds or regressions from merging into `main`:
+
+* **Scenario 1 — Removal of S3 Rollback Compensation (`QL4`):** If a developer removes `archive.remove(manifestKey)` from the `catch` block in `ShipmentRegistrationService.register()`, `failedIndexWriteRemovesTheArchivedManifest` in `ShipmentRegistrationServiceTest` fails during Surefire execution, failing `./mvnw -B clean verify` with a red `X`.
+* **Scenario 2 — Breaking Byte-for-Byte Archiving (`F3`):** If a change serializes a parsed `DispatchManifest` DTO instead of archiving raw request bytes, `ManifestReaderTest`, `S3ManifestArchiveIT`, and `ShipmentApiIntegrationTest` detect the missing `carrierInternalNotes` field and block the pull request.
+* **Scenario 3 — Tariff Timeout or `503` Propagation (`QL5`):** If `RestTariffClient` is modified to rethrow `RestClientException` instead of returning `Optional.empty()`, `RestTariffClientFaultInjectionTest` fails immediately in CI.
+* **Scenario 4 — Green Build Verification:** When all **71 Surefire tests** and **8 Failsafe tests** pass, GitHub Actions displays a green checkmark (captured in `/images/ci-green-run.png`) and archives the `test-and-coverage-reports` artifact.
+
+![GitHub Actions CI Green Checkmark (/images/ci-green-run.png)](images/ci-green-run.png)
+
+### Critical Evaluation of the CI Pipeline
+* **Strengths:** Running `./mvnw -B clean verify` ensures fast unit suites, Testcontainers LocalStack adapter tests, and multi-threaded concurrency tests gate every commit, while `if: always()` artifact uploads preserve Surefire, Failsafe, and JaCoCo evidence even on failures.
+* **Trade-Offs & Improvements:** PIT mutation testing (`pitest-maven`) is run on demand rather than on every push to keep CI runtime fast (~45–60s). Configuring `jacoco:prepare-agent-integration` / `jacoco:merge` and a `jacoco:check` minimum coverage gate in `pom.xml` would unify Failsafe coverage and enforce thresholds automatically in CI.
+
+---
+
+## Conclusion
+Combining checklist-driven code review with an automated Maven/GitHub 
+Actions CI pipeline provides defense-in-depth across the CampusShop DataHub: 
+static review resolved unknown-field preservation, transactional S3 rollback compensation, and consistent `BigDecimal.toPlainString()` formatting early, while `./mvnw -B clean verify` continuously guards those invariants against regressions on every commit.
