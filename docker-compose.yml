@@ -52,7 +52,7 @@ services:
       - TARIFF_SERVICE_MODE=${TARIFF_SERVICE_MODE:-default}
 
   app:
-    build: .
+    build: Project
     image: ilp:cw2
     ports:
       - "8080:8080"
