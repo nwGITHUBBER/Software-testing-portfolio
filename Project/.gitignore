@@ -1,5 +1,5 @@
 target/
-.idea/
+Project/.idea/
 *.iml
 *.tar
 .DS_Store
