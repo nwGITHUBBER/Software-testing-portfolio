@@ -7,7 +7,7 @@
 **Manifest Ingestion & Parcel Pricing (`F1`, `F2`)**
 * **F1 (Parcel Charge Calculation):** The service must compute each parcel's charge using exact decimal arithmetic (`BigDecimal`, `RoundingMode.HALF_UP` to 2 decimal places) according to:
   $$\text{charge} = (\text{baseFee} + \text{pricePerKg} \times \text{weightKg}) \times (1 + \text{fuelSurchargeRate})$$
-* **F2 (Unrated Parcel Degradation & Aggregation):** When a parcel's `tariffCode` is unknown or cannot be rated, the service must mark that parcel as `UNRATED` (`charge = null`), exclude it from `totalCharge`, include all submitted parcels in `parcelCount`, and still return `201 Created`.
+* **F2 (Unrated Parcel Handling & Aggregation):** When a parcel's `tariffCode` is unknown or cannot be rated, the service must mark that parcel as `UNRATED` (`charge = null`), exclude it from `totalCharge`, include all submitted parcels in `parcelCount`, and still return `201 Created`.
 
 **Audit Archiving & Query Indexing (`F3`, `F4`, `F5`)**
 * **F3 (Byte-for-Byte Manifest Archiving):** The service must archive the raw inbound JSON request body **byte-for-byte** in S3 under `manifests/{carrierId}/{shipmentRef}.json`, preserving unknown partner fields (such as `carrierInternalNotes`) without re-serializing DTOs.
@@ -27,9 +27,8 @@
 * **QL1 (Storage Separation & Query Efficiency):** Raw JSON manifests must reside exclusively in S3 while queryable metadata resides in DynamoDB, using `GetItem` or GSI `Query` operations with zero DynamoDB table `Scan` calls.
 * **QL2 (Maintainability & Layered Separation):** Responsibilities must be cleanly separated across `controller`, `service`, `client`, `mapper`, `repository`, and `exception` layers behind explicit interfaces (`ManifestArchive`, `ShipmentRepository`, `TariffClient`).
 * **QL3 (Input & Schema Robustness):** Malformed JSON (`400 MALFORMED_MANIFEST`) and bean-validation violations (blank `carrierId`, malformed `contactEmail`, empty `parcels`, `weightKg <= 0`) must return structured `ProblemReport` payloads without leaking internal stack traces or writing to storage.
-* **QL4 (Transactional Compensation Rollback):** If DynamoDB `PutItem` fails after S3 `PutObject` succeeds, the service must delete the newly written S3 object (`archive.remove(manifestKey)`) before returning HTTP `500`.
-* **QL5 (Upstream Tariff Fault Isolation):** HTTP `404`, `500`, or socket 
-  read timeouts from the external Tariff REST service must degrade gracefully to `Optional.empty()` (`UNRATED` parcel) rather than failing manifest registration.
+* **QL4 (S3 Cleanup on Index Failure):** If DynamoDB `PutItem` fails after S3 `PutObject` succeeds, the service must delete the newly written S3 object (`archive.remove(manifestKey)`) before returning HTTP `500`.
+* **QL5 (Handling Upstream Tariff Errors):** HTTP `404`, `500`, or socket read timeouts from the external Tariff REST service must fall back cleanly to `Optional.empty()` (`UNRATED` parcel) rather than failing manifest registration.
 
 ---
 
@@ -39,7 +38,7 @@
 * `ChargeCalculator` must accurately compute parcel charges and round exact `.005` midpoints `HALF_UP` (`F1`, `Q3`).
 * `ManifestMapper` must map `TariffResponse` and `RatedParcel` objects into `ParcelCharge`, `ShipmentRecord`, and `ShipmentSummary` DTOs for both `RATED` and `UNRATED` states (`F2`).
 * `ManifestReader` must capture raw request bytes verbatim and reject syntactically invalid JSON (`F3`, `QL3`).
-* `ShipmentRegistrationService` must orchestrate duplicate checks, S3 archiving, parcel rating, DynamoDB indexing, and S3 compensation cleanup on index write failure (`F2`, `F4`, `QL4`).
+* `ShipmentRegistrationService` must coordinate duplicate checks, S3 archiving, parcel rating, DynamoDB indexing, and S3 cleanup if the index write fails (`F2`, `F4`, `QL4`).
 * `ShipmentQueryService` must enforce `404` behaviour when shipment index entries are absent or deleted (`F5`, `F6`).
 * `ProblemReportAdvice` must translate domain and framework exceptions into consistent `ProblemReport` payloads (`QL3`).
 
@@ -65,7 +64,7 @@
 | **Registration & Rollback** (`ShipmentRegistrationService`) | **F2**, **F4**, **QL4** | Unit — Combinatorial & Experience-Based | Mock `ShipmentRepository`, `ManifestArchive`, and `TariffClient` to verify all-rated, mixed `RATED`/`UNRATED`, all-unrated (`totalCharge = 0`), duplicate rejection before S3 write, and `archive.remove()` when `shipments.put()` throws. |
 | **Lookup & Soft-Delete Logic** (`ShipmentQueryService`) | **F5**, **F6** | Unit — Specification-Based (EP) | Verify `find`, `manifest` (returning `404` when index entry is deleted even if S3 object exists), `listByCarrier`, and `delete`. |
 | **Error Mapping** (`ProblemReportAdvice`) | **QL3** | Unit — Specification-Based (EP) | Verify HTTP status codes (`400`, `404`, `405`, `409`, `415`, `500`) and `ProblemReport` fields (`errorCode`, `detail`, `occurredAt`, `path`). |
-| **Tariff Client Resilience** (`RestTariffClient`, `SimulationTariffClient`) | **F2**, **QL5** | Unit / Integration — Reliability & Error Guessing | Stub HTTP responses (`200`, `404`, `500`, `503`, truncated JSON, and socket read timeouts via `MockRestServiceServer` / WireMock) to confirm `Optional.empty()` degradation. |
+| **Tariff Client Resilience** (`RestTariffClient`, `SimulationTariffClient`) | **F2**, **QL5** | Unit / Integration — Reliability & Error Guessing | Stub HTTP responses (`200`, `404`, `500`, `503`, truncated JSON, and socket read timeouts via `MockRestServiceServer` / WireMock) to confirm `Optional.empty()` fallback. |
 | **AWS Storage Adapters** (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`) | **F3–F6**, **Q3**, **QL1** | Integration — Functional & Persistence | Run real AWS SDK v2 clients against Testcontainers LocalStack S3 and DynamoDB instances to verify `PutItem`/`GetItem`, GSI `Query` sorting (`carrier-dispatch-index`), `manifest-index` uniqueness, `BigDecimal.toPlainString()`, and verbatim S3 byte archiving. |
 | **End-to-End REST & Concurrency** (`ShipmentApiIntegrationTest`) | **F3–F7**, **Q1**, **QL3** | System — Functional, State-Transition & Load | Drive the Spring Boot REST stack via `MockMvc` (`@ActiveProfiles("inmemory")`) to test `/actuator/health`, full CRUD + `/manifest` lifecycle, invalid payload rejections leaving zero stored records, $n=25$ concurrent throughput/latency percentiles, and $n=10$ duplicate-manifest race safety. |
 
@@ -74,13 +73,12 @@
 ## 1.4 Assess Appropriateness of Chosen Approaches
 
 **Justification for Unit Testing with JUnit 5**
-* Deterministic components such as `ChargeCalculator`, `ManifestMapper`, and `ManifestReader` have pure input/output contracts with no external I/O. Unit tests execute in milliseconds, making Equivalence Partitioning and Boundary Value Analysis (such as exact `.005` `HALF_UP` midpoints and minimum positive weights) fast and repeatable.
+* Pure logic classes like `ChargeCalculator`, `ManifestMapper`, and `ManifestReader` take inputs and return outputs without touching any external I/O. Unit tests run in milliseconds, making Equivalence Partitioning and Boundary Value Analysis (such as exact `.005` `HALF_UP` midpoints and minimum positive weights) fast and easy to re-run.
 
 **Justification and Limitation of Mockito and HTTP Stubbing (`MockRestServiceServer` / WireMock)**
-* Isolating `ShipmentRegistrationService` and `RestTariffClient` with Mockito and HTTP stubs makes failure modes—such as a mid-transaction DynamoDB write exception (`QL4`) or an upstream `503`/read timeout (`QL5`)—deterministic and reproducible without relying on live external servers.
-* *Limitation:* Stubbed interfaces verify contract adherence against my 
-  assumptions, but cannot detect unexpected schema changes in a live external Tariff service.
+* Isolating `ShipmentRegistrationService` and `RestTariffClient` with Mockito and HTTP stubs makes failure modes—such as a mid-transaction DynamoDB write exception (`QL4`) or an upstream `503`/read timeout (`QL5`)—predictable and repeatable without relying on live external servers.
+* *Limitation:* Stubbed interfaces verify contract adherence against my assumptions, but cannot catch unexpected schema changes in a live external Tariff service.
 
 **Justification and Limitation of Containerized Adapter Tests & `MockMvc` System Tests**
-* Running `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT` against Testcontainers LocalStack verifies real AWS SDK v2 marshalling, GSI definitions, and S3 object metadata (`application/json`). Meanwhile, running `ShipmentApiIntegrationTest` with `MockMvc` and `@ActiveProfiles("inmemory")` exercises the full Spring MVC routing, validation, and multi-threaded concurrency stack rapidly.
-* *Limitation:* Because `ShipmentApiIntegrationTest` uses the `inmemory` profile rather than wiring the full HTTP API directly to LocalStack containers, real AWS network latency is not included in the in-process `MockMvc` latency measurements—a limitation explicitly evaluated in **LO4**.
+* Running `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT` against Testcontainers LocalStack verifies real AWS SDK v2 marshalling, GSI definitions, and S3 object metadata (`application/json`). Meanwhile, running `ShipmentApiIntegrationTest` with `MockMvc` and `@ActiveProfiles("inmemory")` exercises the full Spring MVC routing, validation, and multi-threaded concurrency stack quickly.
+* *Limitation:* Because `ShipmentApiIntegrationTest` uses the `inmemory` profile rather than wiring the full HTTP API directly to LocalStack containers, real AWS network latency is not included in the in-process `MockMvc` latency measurements—a limitation which I look at more closely in **LO4**.

@@ -3,28 +3,22 @@
 
 ## 4.1 Identifying Gaps and Omissions in the Testing Process
 
-While all **79 automated tests** (**71 Surefire `*Test.java` tests** + **8 Failsafe `*IT.java` tests**) pass with a 100% pass rate, examining metrics that barely increased or remained flat exposes five concrete deficiencies:
+While all **79 automated tests** (**71 Surefire `*Test.java` tests** + **8 Failsafe `*IT.java` tests**) pass with a 100% pass rate, looking closely at metrics that barely moved or stayed flat highlights five clear gaps in my testing process:
 
 ### 1. Unmerged Failsafe Instrumentation & Flat Configuration Coverage (`repository` at 23%, `config` at 39%)
-* **Deficiency:** Across the expansion from 29 to 79 tests, reported JaCoCo instruction coverage in `de.campusshop.dispatch.repository` remained flat at **23%** (**0%** branch coverage, **75/95** lines missed), and `de.campusshop.dispatch.config` remained flat at **39%** (**21/28** lines missed).
-* **Cause & Impact:** Although `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT` execute 8 tests against LocalStack S3 and DynamoDB, they run in Maven Failsafe's `verify` phase after Surefire's `jacoco:report` goal has already generated its report, and outside PIT's `*Test` unit filter. Furthermore, `@Configuration` AWS client bean factories (`AwsClientConfig`) are bypassed in `@ActiveProfiles("inmemory")` tests, leaving production bean wiring unverified.
+Across the expansion from 29 to 79 tests, reported JaCoCo instruction coverage in `de.campusshop.dispatch.repository` remained flat at **23%** (**0%** branch coverage, **75/95** lines missed), and `de.campusshop.dispatch.config` remained flat at **39%** (**21/28** lines missed). Although `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT` run 8 tests against LocalStack S3 and DynamoDB, they execute in Maven Failsafe's `verify` phase after Surefire's `jacoco:report` goal has already generated its report, and outside PIT's `*Test` unit filter. On top of that, `@Configuration` AWS client bean factories (`AwsClientConfig`) are skipped in `@ActiveProfiles("inmemory")` tests, leaving production bean wiring untested.
 
 ### 2. Surviving Mutant Despite 100% Branch Coverage in `service` (`89%` $\rightarrow$ `95%`)
-* **Deficiency:** Although `de.campusshop.dispatch.service` reached **100%** instruction and **100%** branch coverage, its PIT mutation score increased only modestly from **89%** (`17/19`) to **95%** (`18/19`), leaving **1 surviving mutant**.
-* **Cause & Impact:** Executing 100% of control-flow branches does not 
-  guarantee that every side effect or boundary condition is checked by 
-  assertions—exposing a subtle assertion gap even in the most thoroughly 
-  tested package.
+Although `de.campusshop.dispatch.service` reached **100%** instruction and **100%** branch coverage, its PIT mutation score rose only from **89%** (`17/19`) to **95%** (`18/19`), leaving **1 surviving mutant**. Executing 100% of control-flow branches does not guarantee that every side effect or boundary condition is checked by assertions, showing that a small assertion gap remains even in the most thoroughly tested package.
 
 ### 3. Single-Burst In-Process Concurrency vs. Operational Profiles (`Q1`, `F4`)
-* **Deficiency:** Concurrency testing consists of a single burst of $n=25$ parallel `POST /dispatch/manifests` requests (across 10 threads) and $n=10$ simultaneous duplicate requests executed via `MockMvc` against in-memory maps.
-* **Cause & Impact:** In-process `MockMvc` bypasses Tomcat's HTTP connector thread pool, TCP socket queueing, and real AWS/Tariff network round-trips, and cannot model sustained multi-minute arrival rates, operational envelopes near/beyond system bounds, or statistical reliability across a real carrier traffic profile.
+Concurrency testing currently consists of a single burst of $n=25$ parallel `POST /dispatch/manifests` requests (across 10 threads) and $n=10$ simultaneous duplicate requests run via `MockMvc` against in-memory maps. In-process `MockMvc` bypasses Tomcat's HTTP connector thread pool, TCP socket queueing, and real AWS/Tariff network round-trips, and cannot model sustained multi-minute arrival rates, operational envelopes near or beyond system bounds, or statistical reliability across a real carrier traffic profile.
 
 ### 4. Absence of Full-Stack Containerized System Testing (`F3–F7`, `QL4`)
-* **Deficiency:** While adapter-level persistence is verified in `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT`, no system test runs the full Spring Boot REST server wired simultaneously to LocalStack S3, LocalStack DynamoDB, and a Tariff stub without `@ActiveProfiles("inmemory")`.
+While adapter-level persistence is verified in `DynamoShipmentRepositoryIT` and `S3ManifestArchiveIT`, no system test runs the full Spring Boot REST server wired simultaneously to LocalStack S3, LocalStack DynamoDB, and a Tariff stub without `@ActiveProfiles("inmemory")`.
 
 ### 5. Absence of Usability & User Acceptance Validation
-* **Deficiency:** No validation was conducted with external logistics operators or carrier API consumers to verify whether `ProblemReport` error diagnostics and endpoint workflows meet real-world operational expectations.
+No validation was carried out with external logistics operators or carrier API consumers to verify whether `ProblemReport` error diagnostics and endpoint workflows meet real-world operational expectations.
 
 ---
 
@@ -61,7 +55,7 @@ Risk-based target benchmarks were established to evaluate both core logic and pr
 
 ### Statistical Latency & Concurrency Summary (`Q1`, `F4`)
 In `ShipmentApiIntegrationTest`, a burst of **$n=25$** concurrent `POST /dispatch/manifests` requests was dispatched across a **10-thread** `ExecutorService` (`Executors.newFixedThreadPool(10)`) synchronized via `CountDownLatch`:
-* **Throughput & Functional Correctness:** **25/25** requests succeeded with `201 Created`, and a separate **$n=10$** concurrent duplicate-manifest race test resolved deterministically (**1** `201 Created` + **9** `409 Conflict`, **0** HTTP `500` errors).
+* **Throughput & Functional Correctness:** **25/25** requests succeeded with `201 Created`, and a separate **$n=10$** concurrent duplicate-manifest race test resolved cleanly (**1** `201 Created` + **9** `409 Conflict`, **0** HTTP `500` errors).
 * **Latency Distribution:** Median latency **$p_{50} = 5\text{ ms}$**, 95th-percentile latency **$p_{95} = 321\text{ ms}$**, and maximum latency **$\max = 321\text{ ms}$**.
 * **Statistical Interpretation:** The wide spread between $p_{50}$ ($5\text{ ms}$) and $p_{95}$ / $\max$ ($321\text{ ms}$) reflects **initial JVM JIT warm-up, Jackson reflection caching, and thread-pool queueing** (25 tasks scheduled onto 10 worker threads) rather than external network I/O. Once warmed up, steady-state request handling completes in ~5 ms.
 
@@ -69,23 +63,20 @@ In `ShipmentApiIntegrationTest`, a burst of **$n=25$** concurrent `POST /dispatc
 
 ## 4.4 Discussion of Necessary Steps to Achieve Target Levels
 
-To close the remaining gaps—specifically raising reported `repository` 
-(`23%`) and `config` (`39%`) coverage above the `80%` target, eliminating 
-the final surviving mutant in `service`, and validating production 
-operational conditions—the following **additional steps** beyond the original test plan are required:
+To close the remaining gaps—specifically raising reported `repository` (`23%`) and `config` (`39%`) coverage above the `80%` target, eliminating the final surviving mutant in `service`, and validating production operational conditions—the following **additional steps** beyond the original test plan are required:
 
 1. **Merge Failsafe JaCoCo Execution Data & Add `@Configuration` Context Tests:**
-   * Configure `jacoco:prepare-agent-integration` and `jacoco:merge` in `pom.xml` so the 8 existing Failsafe integration tests (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`) are unified with Surefire's coverage report, and add Spring context-loading tests for `@Configuration` AWS client bean factories so `repository` and `config` exceed the **80%** target.
+    * Configure `jacoco:prepare-agent-integration` and `jacoco:merge` in `pom.xml` so the 8 existing Failsafe integration tests (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`) are unified with Surefire's coverage report, and add Spring context-loading tests for `@Configuration` AWS client bean factories so `repository` and `config` exceed the **80%** target.
 2. **Full-Stack Containerized System Testing:**
-   * Add a full-stack system integration suite that boots the Spring Boot HTTP server against LocalStack S3, LocalStack DynamoDB, and a Tariff stub without `@ActiveProfiles("inmemory")`, verifying end-to-end HTTP serialization, S3 rollback compensation (`QL4`), and real AWS I/O latency together.
+    * Add a full-stack system integration suite that boots the Spring Boot HTTP server against LocalStack S3, LocalStack DynamoDB, and a Tariff stub without `@ActiveProfiles("inmemory")`, verifying end-to-end HTTP serialization, S3 rollback compensation (`QL4`), and real AWS I/O latency together.
 3. **Eliminate the Surviving `service` Mutant (`18/19` $\rightarrow$ `19/19`) & Include `*IT` in PIT:**
-   * Inspect the single surviving mutant in `/images/pit-after.png` (`target/pit-reports/`) for `ShipmentRegistrationService`, strengthen the corresponding state assertion so `service` mutation coverage reaches **100%**, and configure PIT's `targetTests` to include `*IT` classes.
+    * Inspect the single surviving mutant in `images/pit-after.png` (`target/pit-reports/`) for `ShipmentRegistrationService`, strengthen the corresponding state assertion so `service` mutation coverage reaches **100%**, and configure PIT's `targetTests` to include `*IT` classes.
 4. **Operational-Envelope Stress Testing & Statistical Operational-Profile Sampling:**
-   * Conduct stress testing across the system's operational envelope—systematically varying concurrent request rates and DynamoDB item counts near and beyond expected bounds—combined with statistical sampling based on a realistic carrier traffic distribution (mix of valid, unknown-tariff, and duplicate manifests) to bound tail latency ($p_{95}$, $p_{99}$) and reliability under sustained load.
+    * Conduct stress testing across the system's operational envelope—varying concurrent request rates and DynamoDB item counts near and beyond expected bounds—combined with statistical sampling based on a realistic carrier traffic distribution (mix of valid, unknown-tariff, and duplicate manifests) to bound tail latency ($p_{95}$, $p_{99}$) and reliability under sustained load.
 5. **Carrier API Consumer Acceptance Trials (UAT):**
-   * Conduct structured usability walkthroughs with sample carrier partner teams using real manifest exports to validate `ProblemReport` error clarity and end-to-end workflow usability before production launch.
+    * Conduct structured usability walkthroughs with sample carrier partner teams using real manifest exports to validate `ProblemReport` error clarity and end-to-end workflow usability before production launch.
 
 ---
 
 ## Overall Summary
-The testing process achieved **100% instruction coverage across all seven core application packages**, **84% overall PIT mutation coverage**, and **sub-10 ms median concurrent latency** ($p_{50} = 5\text{ ms}$, $p_{95} = 321\text{ ms}$). Explicitly diagnosing the unmerged Failsafe coverage in `repository` (`23%`), untested `@Configuration` factories (`39%`), and in-process concurrency limits provides a clear roadmap—spanning JaCoCo execution merging, full-stack containerized system tests, operational-envelope stress testing, and UAT—to achieve full production readiness.
+The testing process achieved **100% instruction coverage across all seven core application packages**, **84% overall PIT mutation coverage**, and **sub-10 ms median concurrent latency** ($p_{50} = 5\text{ ms}$, $p_{95} = 321\text{ ms}$). Identifying the unmerged Failsafe coverage in `repository` (`23%`), untested `@Configuration` factories (`39%`), and in-process concurrency limits gives a clear roadmap—spanning JaCoCo execution merging, full-stack containerized system tests, operational-envelope stress testing, and UAT—to reach full production readiness.

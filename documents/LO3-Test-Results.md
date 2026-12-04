@@ -22,7 +22,7 @@ Each testing technique was matched to specific architectural layers and requirem
 ### 4. Wire-Level Reliability & Error-Guessing Testing — Upstream Tariff Fault Isolation
 * **Target Components & Suites:** `RestTariffClientTest` (3 tests), `RestTariffClientFaultInjectionTest` (5 tests).
 * **Scenarios Tested:** HTTP `200` JSON deserialization alongside simulated HTTP `404`, `500`, `503 Service Unavailable`, truncated JSON responses, and socket read timeouts (`1200 ms` server delay against a `500 ms` client timeout) over loopback sockets.
-* **Why Appropriate:** External REST dependencies fail unpredictably in production (`QL5`); deterministic HTTP stubbing (`MockRestServiceServer` and WireMock) proves that `RestTariffClient` isolates network and server errors into `Optional.empty()` (`UNRATED`) rather than crashing manifest ingestion.
+* **Why Appropriate:** External REST dependencies fail unpredictably in production (`QL5`); controlled HTTP stubbing (`MockRestServiceServer` and WireMock) shows that `RestTariffClient` isolates network and server errors into `Optional.empty()` (`UNRATED`) rather than crashing manifest ingestion.
 
 ### 5. Containerized Cloud Adapter Integration Testing — AWS SDK & GSI Verification
 * **Target Components & Suites:** `DynamoShipmentRepositoryIT` (5 Failsafe tests), `S3ManifestArchiveIT` (3 Failsafe tests).
@@ -80,20 +80,19 @@ Adequacy criteria define concrete **test obligations** paired with quantifiable 
 
 *\*`DynamoShipmentRepository` and `S3ManifestArchive` are exercised by the 8 Failsafe `*IT.java` tests (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`), which run after Surefire's `jacoco:report` phase and outside PIT's `*Test` filter; `InMemory*` doubles achieve 100% Test Strength.*
 
-Raw HTML report screenshots captured before and after test expansion are stored in the `/images` folder (`/images/jacoco-before.png`, `/images/jacoco-after.png`, `/images/pit-before.png`, and `/images/pit-after.png`):
+Raw HTML report screenshots captured before and after test expansion are stored in the `/images` folder (`images/jacoco-before.png`, `images/jacoco-after.png`, `images/pit-before.png`, and `images/pit-after.png`):
 
 ---
 
 ## 3.4 Evaluation of the Results
 
 ### Strengths
-* **Full Verification of Core Business & API Requirements:** Achieving **100% JaCoCo instruction and branch coverage** across all seven core packages (`service`, `controller`, `client`, `mapper`, `model`, `dto`, `exception`) and **84% overall PIT mutation coverage** (**98% Test Strength**) proves that pricing formulas (`F1`, `Q3`), `UNRATED` degradation (`F2`), `ProblemReport` error contracts (`QL3`), and S3 rollback compensation (`QL4`) behave accurately and are guarded by strong assertions.
-* **Protocol, Adapter & Concurrency Assurance:** Passing all 8 WireMock/stubbed HTTP tests (`RestTariffClientFaultInjectionTest`, `RestTariffClientTest`), all 8 LocalStack AWS adapter tests (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`), and all 8 `ShipmentApiIntegrationTest` flows confirms that upstream timeouts (`QL5`), AWS persistence (`F3–F6`), duplicate manifest races ($n=10$, `F4`), and concurrent bursts ($n=25$, `Q1`: $p_{50}=5\text{ ms}$, $p_{95}=321\text{ ms}$) execute without unhandled server exceptions.
+* Reaching **100% JaCoCo instruction and branch coverage** across all seven core packages (`service`, `controller`, `client`, `mapper`, `model`, `dto`, `exception`) and **84% overall PIT mutation coverage** (**98% Test Strength**) shows that pricing formulas (`F1`, `Q3`), `UNRATED` fallback (`F2`), `ProblemReport` error contracts (`QL3`), and S3 cleanup on failure (`QL4`) behave accurately and are backed by strong assertions.
+* Passing all 8 WireMock/stubbed HTTP tests (`RestTariffClientFaultInjectionTest`, `RestTariffClientTest`), all 8 LocalStack AWS adapter tests (`DynamoShipmentRepositoryIT`, `S3ManifestArchiveIT`), and all 8 `ShipmentApiIntegrationTest` flows confirms that upstream timeouts (`QL5`), AWS persistence (`F3–F6`), duplicate manifest races ($n=10$, `F4`), and concurrent bursts ($n=25$, `Q1`: $p_{50}=5\text{ ms}$, $p_{95}=321\text{ ms}$) run without unhandled server errors.
 
 ### Weaknesses
-* **Mocked & In-Memory Divergence from Real Cloud Environments:** Because `ShipmentApiIntegrationTest` executes against `@ActiveProfiles("inmemory")` and `MockMvc` while external tariff failures are simulated via local WireMock/`MockRestServiceServer` stubs, real-world production conditions could affect the system differently—specifically AWS IAM permission errors, DynamoDB provisioned throughput throttling (`ProvisionedThroughputExceededException`), S3 network latency, and sustained multi-second network jitter across availability zones.
+* **Mocked & In-Memory Divergence from Real Cloud Environments:** Because `ShipmentApiIntegrationTest` runs against `@ActiveProfiles("inmemory")` and `MockMvc` while external tariff failures are simulated via local WireMock/`MockRestServiceServer` stubs, real production conditions could affect the system differently—specifically AWS IAM permission errors, DynamoDB provisioned throughput throttling (`ProvisionedThroughputExceededException`), S3 network latency, and sustained multi-second network jitter across availability zones.
 * **Unmerged Failsafe Adapter Coverage:** Reported JaCoCo coverage in `repository` (`23%` instruction, `0%` branch) and `config` (`39%` instruction) remained flat because the 8 Failsafe `*IT.java` runs were not merged into Surefire's JaCoCo report.
 
 ### Conclusion
-The testing results confirm that the CampusShop DataHub satisfies all 
-functional, precision, fault-isolation, and concurrency adequacy criteria defined in Section 3.2. Combining white-box coverage and mutation analysis with black-box lifecycle, containerized adapter, and concurrency tests provides high confidence in the application's core logic, while clearly delineating the boundary where full-stack cloud environment testing is still required.
+The testing results confirm that the CampusShop DataHub meets all functional, precision, fault-isolation, and concurrency adequacy criteria defined in Section 3.2. Combining white-box coverage and mutation analysis with black-box lifecycle, containerized adapter, and concurrency tests gives high confidence in the application's core logic, while showing clearly where full-stack cloud environment testing is still needed.
