@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="08301217-b3c0-453b-8ae0-9d7d57984d92" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.dockerignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.github/workflows/ci.yml" beforeDir="false" afterPath="$PROJECT_DIR$/Project/.github/workflows/ci.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.mvn/wrapper/maven-wrapper.jar" beforeDir="false" afterPath="$PROJECT_DIR$/Project/.mvn/wrapper/maven-wrapper.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" afterPath="$PROJECT_DIR$/Project/.mvn/wrapper/maven-wrapper.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/aws/init.sh" beforeDir="false" afterPath="$PROJECT_DIR$/Project/aws/init.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/check_submission.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/LO1-Requirements.md" beforeDir="false" afterPath="$PROJECT_DIR$/LO1-Requirements.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/LO2-Test-Plan.md" beforeDir="false" afterPath="$PROJECT_DIR$/LO2-Test-Plan.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/LO3-Test-Results.md" beforeDir="false" afterPath="$PROJECT_DIR$/LO3-Test-Results.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/LO4-Evaluation.md" beforeDir="false" afterPath="$PROJECT_DIR$/LO4-Evaluation.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/LO5-Inspection.md" beforeDir="false" afterPath="$PROJECT_DIR$/LO5-Inspection.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/images/ci-green-run.png" beforeDir="false" afterPath="$PROJECT_DIR$/images/ci-green-run.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/images/jacoco-after.png" beforeDir="false" afterPath="$PROJECT_DIR$/images/jacoco-after.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/images/jacoco-before.png" beforeDir="false" afterPath="$PROJECT_DIR$/images/jacoco-before.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/images/pit-after.png" beforeDir="false" afterPath="$PROJECT_DIR$/images/pit-after.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/images/pit-before.png" beforeDir="false" afterPath="$PROJECT_DIR$/images/pit-before.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dry_run.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/http/dispatch-manifest-hub.http" beforeDir="false" afterPath="$PROJECT_DIR$/Project/http/dispatch-manifest-hub.http" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/DispatchApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/client/RestTariffClient.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/client/SimulationTariffClient.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/client/TariffClient.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/config/AwsClientsConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/config/ClockConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/config/DispatchProperties.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/config/TariffClientConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/config/TariffServiceProperties.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/controller/ManifestController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/controller/ProblemReportAdvice.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/controller/ShipmentController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/CarrierDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/DispatchManifest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/ParcelCharge.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/ParcelDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/ProblemReport.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/ShipmentRecord.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/ShipmentSummary.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/dto/TariffResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/exception/DuplicateManifestException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/exception/ManifestValidationException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/exception/ShipmentNotFoundException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/mapper/ManifestMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/model/RatedParcel.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/model/Rating.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/model/ShipmentItem.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/model/ShipmentState.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/model/Tariff.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/DynamoShipmentRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/InMemoryManifestArchive.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/InMemoryShipmentRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/ManifestArchive.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/ManifestKeys.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/S3ManifestArchive.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/repository/ShipmentRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/service/ManifestReader.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/service/ShipmentQueryService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/client/RestTariffClientFaultInjectionTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/client/RestTariffClientTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/client/SimulationTariffClientTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/controller/ProblemReportAdviceTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/controller/ShipmentApiIntegrationTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/mapper/ManifestMapperTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/repository/DynamoShipmentRepositoryIT.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/repository/InMemoryManifestArchiveTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/repository/InMemoryShipmentRepositoryTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/repository/S3ManifestArchiveIT.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/service/ChargeCalculatorTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/service/ManifestReaderTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/service/ShipmentQueryServiceTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/de/campusshop/dispatch/service/ShipmentRegistrationServiceTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/resources/docker-java.properties" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+        <option value="Test" />
+        <option value="JUnit5 Test Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="3MF33gYK78VxZ9PFCiEfs31Bk1I" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;JUnit.ChargeCalculatorTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DynamoShipmentRepositoryIT.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.InMemoryManifestArchiveTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.InMemoryRepositoryTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.InMemoryShipmentRepositoryTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ManifestMapperTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ManifestReaderTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ProblemReportAdviceTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RestTariffClientFaultInjectionTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RestTariffClientTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShipmentApiIntegrationTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShipmentQueryServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShipmentRegistrationServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Nicholas Wan/OneDrive/Desktop/Coding/Year 3/ILP/CW2/ilp-cw2&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CreateTestDialog.Recents.Supers">
+      <recent name="" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\Nicholas Wan\OneDrive\Desktop\Coding\Year 3\ILP\CW2\ilp-cw2\docs" />
+      <recent name="C:\Users\Nicholas Wan\OneDrive\Desktop\Coding\Year 3\ILP\CW2\ilp-cw2" />
+      <recent name="C:\Users\Nicholas Wan\OneDrive\Desktop\Coding\Year 3\ILP\CW2\ilp-cw2\Project" />
+      <recent name="C:\Users\Nicholas Wan\OneDrive\Desktop\Coding\Year 3\ILP\CW2\ilp-cw2\docs\images" />
+    </key>
+    <key name="CreateTestDialog.RecentsKey">
+      <recent name="de.campusshop.dispatch.client" />
+      <recent name="de.campusshop.dispatch.repository" />
+      <recent name="de.campusshop.dispatch.controller" />
+      <recent name="de.campusshop.dispatch.service" />
+      <recent name="de.campusshop.dispatch.mapper" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration default="true" type="JetRunConfigurationType">
+      <module name="CW2" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
+      <module name="CW2" />
+      <option name="filePath" />
+      <method v="2" />
+    </configuration>
+    <configuration name="DispatchApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="dispatch-manifest-hub" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="de.campusshop.dispatch.DispatchApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.117" />
+        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.117" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="08301217-b3c0-453b-8ae0-9d7d57984d92" name="Changes" comment="" />
+      <created>1794932291059</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1794932291059</updated>
+      <workItem from="1794932292287" duration="3654000" />
+      <workItem from="1794937141960" duration="4425000" />
+      <workItem from="1794941611532" duration="12510000" />
+      <workItem from="1794998263868" duration="6526000" />
+      <workItem from="1795033425370" duration="13517000" />
+      <workItem from="1795087155155" duration="34212000" />
+      <workItem from="1795641814595" duration="836000" />
+      <workItem from="1795648252778" duration="2681000" />
+      <workItem from="1795690810119" duration="4801000" />
+      <workItem from="1795798396783" duration="23000" />
+      <workItem from="1796124698146" duration="548000" />
+      <workItem from="1796125322105" duration="34138000" />
+      <workItem from="1796226513164" duration="3711000" />
+      <workItem from="1796289725384" duration="4002000" />
+      <workItem from="1796293847928" duration="11741000" />
+      <workItem from="1796308556494" duration="18182000" />
+      <workItem from="1796327012233" duration="223000" />
+      <workItem from="1796327246072" duration="18845000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
