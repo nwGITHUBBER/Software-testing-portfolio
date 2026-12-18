@@ -21,7 +21,7 @@
 ### Measurable Quality Attributes
 * **Q1 (API Response Latency):** Under local containerized/in-process execution, normal API operations must maintain low latency with median response time $p_{50} \le 50\text{ ms}$ and 95th-percentile tail latency $p_{95} \le 500\text{ ms}$.
 * **Q2 (Test Suite Adequacy Benchmarks):** Automated verification must achieve $\ge 85\%$ JaCoCo instruction and branch coverage across core business-logic packages (`service`, `controller`, `client`, `mapper`, `model`, `dto`, `exception`), $\ge 80\%$ overall PIT mutation coverage, and $\ge 95\%$ PIT Test Strength.
-* **Q3 (Numeric Precision & Formatting):** All monetary charges must avoid binary floating-point rounding drift by using `BigDecimal` rounded `HALF_UP` to 2 decimal places, and DynamoDB numeric attributes must serialize via `BigDecimal.toPlainString()`.
+* **Q3 (Numeric Precision & Formatting):** All monetary charges must avoid binary floating-point rounding drift by using `BigDecimal` rounded `HALF_UP` to 2 decimal places.
 
 ### Qualitative Requirements
 * **QL1 (Storage Separation & Query Efficiency):** Raw JSON manifests must reside exclusively in S3 while queryable metadata resides in DynamoDB, using `GetItem` or GSI `Query` operations with zero DynamoDB table `Scan` calls.
