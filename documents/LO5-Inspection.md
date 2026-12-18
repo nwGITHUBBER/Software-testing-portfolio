@@ -41,7 +41,7 @@ Embedding `./mvnw -B clean verify` into GitHub Actions removes the need for manu
 
 The pipeline acts as an automated quality gate blocking broken builds or regressions from merging into `main`:
 
-* **Scenario 1 — Removal of S3 Rollback Compensation (`QL4`):** If a developer removes `archive.remove(manifestKey)` from the `catch` block in `ShipmentRegistrationService.register()`, `failedIndexWriteRemovesTheArchivedManifest` in `ShipmentRegistrationServiceTest` fails during Surefire execution, failing `./mvnw -B clean verify` with a red `X`.
+* **Scenario 1 — Removal of S3 Rollback Compensation (`QL4`):** If a developer removes `archive.remove(manifestKey)` from the `catch` block in `ShipmentRegistrationService.register()`, `dynamoDbWriteFailureRemovesS3ObjectAndThrowsException` in `ShipmentRegistrationServiceTest` fails during Surefire execution, failing `./mvnw -B clean verify` with a red `X`.
 * **Scenario 2 — Breaking Byte-for-Byte Archiving (`F3`):** If a change serializes a parsed `DispatchManifest` DTO instead of archiving raw request bytes, `ManifestReaderTest`, `S3ManifestArchiveIT`, and `ShipmentApiIntegrationTest` detect the missing `carrierInternalNotes` field and block the pull request.
 * **Scenario 3 — Tariff Timeout or `503` Propagation (`QL5`):** If `RestTariffClient` is modified to rethrow `RestClientException` instead of returning `Optional.empty()`, `RestTariffClientFaultInjectionTest` fails immediately in CI.
 * **Scenario 4 — Green Build Verification:** When all **71 Surefire tests** and **8 Failsafe tests** pass, GitHub Actions displays a green checkmark (captured in `/images/ci-green-run.png`) and archives the `test-and-coverage-reports` artifact.
@@ -55,4 +55,7 @@ The pipeline acts as an automated quality gate blocking broken builds or regress
 ---
 
 ## Conclusion
-Combining checklist-driven code review with an automated Maven/GitHub Actions CI pipeline protects the CampusShop DataHub from both sides: static review resolved unknown-field preservation, S3 cleanup on failed DynamoDB writes, and consistent `BigDecimal.toPlainString()` formatting early, while `./mvnw -B clean verify` continuously guards those behaviours against regressions on every commit.
+Combining checklist-driven code review with an automated Maven/GitHub 
+Actions CI pipeline protects the CampusShop DataHub from both sides: static 
+review resolved unknown-field preservation, and S3 cleanup on failed DynamoDB 
+writes, while `./mvnw -B clean verify` continuously guards those behaviours against regressions on every commit.

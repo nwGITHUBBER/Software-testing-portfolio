@@ -74,7 +74,7 @@ class RestTariffClientTest {
     }
 
     @Test
-    void returnsEmptyOn505ServerError() {
+    void returnsEmptyOn500ServerError() {
         server.expect(requestTo("http://tariff.test/tariffs/TRF-4"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withServerError());
